@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎅 Qorbobo 31-Dekabr — Admin Panel</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="snow-layer" aria-hidden="true"></div>
+
+  <!-- Login View -->
+  <section id="loginView" class="login-wrap hidden">
+    <div class="login-card glass">
+      <div class="login-emoji">🎅🎄</div>
+      <h1>Qorbobo Admin Paneli</h1>
+      <p class="muted">31-dekabr buyurtmalarini boshqarish tizimi</p>
+      <form id="loginForm">
+        <label for="passwordInput">Admin paroli</label>
+        <input
+          id="passwordInput"
+          type="password"
+          placeholder="Parolni kiriting..."
+          autocomplete="current-password"
+          required
+        />
+        <p id="loginError" class="error-text hidden"></p>
+        <button type="submit" class="btn btn-primary btn-full">Kirish</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Main Dashboard View -->
+  <div id="appView" class="app-shell hidden">
+    <header class="topbar glass">
+      <div class="brand">
+        <span class="brand-icon">🎅</span>
+        <div>
+          <h1>Qorbobo — 31-Dekabr</h1>
+          <p class="muted small">Yangi yil so‘rovlari va yo‘nalishlar boshqaruvi</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="botStatusBadge" class="bot-badge">Tekshirilmoqda...</div>
+        <button id="openBroadcastBtn" class="btn btn-gold" title="Barcha bot foydalanuvchilariga taklif yuborish">
+          📣 Ommaviy so‘rov yuborish
+        </button>
+        <button id="openAddBtn" class="btn btn-primary">+ Qo‘lda qo‘shish</button>
+        <a href="/api/export.csv" class="btn btn-ghost">📥 Excel (CSV)</a>
+        <button id="logoutBtn" class="btn btn-ghost">Chiqish</button>
+      </div>
+    </header>
+
+    <!-- Setup notice if BOT_TOKEN not set -->
+    <div id="setupBanner" class="setup-banner glass hidden">
+      <div>
+        <strong>⚙️ Telegram bot hali ulanmagan</strong>
+        <p class="small muted">
+          <code>@BotFather</code> dan token olib, loyihadagi <code>.env</code> faylga <code>BOT_TOKEN</code> va <code>ADMIN_CHAT_ID</code> ni kiriting, so‘ng serverni qayta ishga tushiring.
+        </p>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <section class="stats-grid">
+      <div class="stat-card glass">
+        <span class="stat-label">📋 Jami arizalar</span>
+        <strong id="statTotal" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card glass stat-new">
+        <span class="stat-label">🆕 Yangi (kutmoqda)</span>
+        <strong id="statNew" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card glass stat-accepted">
+        <span class="stat-label">✅ Qabul qilingan</span>
+        <strong id="statAccepted" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card glass stat-completed">
+        <span class="stat-label">🎅 Borildi (Bajarildi)</span>
+        <strong id="statCompleted" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card glass stat-users">
+        <span class="stat-label">👥 Bot foydalanuvchilari</span>
+        <strong id="statUsers" class="stat-value">0</strong>
+      </div>
+    </section>
+
+    <!-- Toolbar: Filters & Search -->
+    <section class="toolbar glass">
+      <div class="filter-pills" id="filterPills">
+        <button class="pill active" data-status="all">Hammasi</button>
+        <button class="pill" data-status="new">🆕 Yangi</button>
+        <button class="pill" data-status="accepted">✅ Qabul qilingan</button>
+        <button class="pill" data-status="completed">🎅 Borildi</button>
+        <button class="pill" data-status="cancelled">❌ Bekor qilingan</button>
+      </div>
+      <div class="search-box">
+        <input id="searchInput" type="search" placeholder="Ism yoki telefon bo‘yicha qidirish..." />
+        <button id="refreshBtn" class="btn btn-ghost" title="Yangilash">🔄</button>
+      </div>
+    </section>
+
+    <!-- Requests List -->
+    <main id="requestsContainer" class="requests-grid"></main>
+  </div>
+
+  <!-- Manual Add Modal -->
+  <div id="addModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card glass">
+      <div class="modal-header">
+        <h2>➕ Yangi ariza qo‘shish</h2>
+        <button class="icon-btn" data-close="addModal">✕</button>
+      </div>
+      <form id="addForm">
+        <label for="addName">Ism</label>
+        <input id="addName" type="text" placeholder="Masalan: Jasur Karimov" required />
+
+        <label for="addPhone">Telefon raqam</label>
+        <input id="addPhone" type="tel" placeholder="+998 90 123 45 67" required />
+
+        <label for="addNote">Izoh (ixtiyoriy)</label>
+        <input id="addNote" type="text" placeholder="Masalan: Soat 20:00 da boramiz" />
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close="addModal">Bekor qilish</button>
+          <button type="submit" class="btn btn-primary">Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Broadcast Modal -->
+  <div id="broadcastModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card glass">
+      <div class="modal-header">
+        <h2>📣 Ommaviy Yangi yil so‘rovi yuborish</h2>
+        <button class="icon-btn" data-close="broadcastModal">✕</button>
+      </div>
+      <p class="muted small">
+        Ushbu xabar botga kirgan barcha foydalanuvchilarga <b>"🎅 Qorbobo chaqirish"</b> tugmasi bilan yuboriladi.
+      </p>
+      <form id="broadcastForm">
+        <label for="broadcastText">Xabar matni</label>
+        <textarea id="broadcastText" rows="5" required>🎄🎅 Assalomu alaykum! Yangi yil yaqinlashmoqda!
+
+31-dekabr kuni uyingizga Qorbobo tashrif buyurishini xohlaysizmi?
+Pastdagi tugmani bosib telefon raqamingizni qoldiring — 31-dekabr kuni uyingizga Qorbobo bo‘lib boramiz! ✨🎁</textarea>
+        <div id="broadcastResult" class="notice hidden"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close="broadcastModal">Yopish</button>
+          <button type="submit" id="broadcastSubmitBtn" class="btn btn-gold">Yuborish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

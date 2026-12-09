@@ -1,0 +1,12 @@
+{
+  "name": "qorbobo-yangi-yil",
+  "version": "1.0.0",
+  "description": "31-dekabr Qorbobo buyurtma Telegram boti va Web Admin paneli",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
